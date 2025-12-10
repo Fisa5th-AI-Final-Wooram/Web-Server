@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Wooram</title>
+    <link rel="stylesheet" href="/webjars/bootstrap/5.3.3/css/bootstrap.min.css"/>
+    <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+    <style>
+        body {
+            background-color: #F9F7FF;
+            font-family: "Pretendard Variable", Pretendard, sans-serif;
+        }
+        .navbar-brand {
+            font-weight: 800;
+            font-size: 2rem;
+            color: #8A2BE2 !important;
+            font-family: "Pretendard Variable", Pretendard, sans-serif;
+        }
+        .main-container {
+            text-align: center;
+            padding-top: 8rem;
+        }
+        .main-title {
+            font-size: 2.5rem;
+            font-weight: 600;
+            margin-bottom: 2rem;
+        }
+        .main-subtitle {
+            font-size: 1.5rem;
+            color: #8A2BE2;
+            font-weight: 600;
+            margin-bottom: 4rem;
+        }
+        .placeholder-card {
+            background-color: white;
+            height: 280px;
+            border-radius: 16px;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            transition: all 0.3s ease;
+        }
+        .placeholder-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 12px rgba(138, 43, 226, 0.15);
+        }
+        .feature-image {
+            width: 80px;
+            height: 80px;
+            object-fit: contain;
+            margin-bottom: 1.5rem;
+        }
+        .feature-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #8A2BE2;
+            margin-bottom: 1rem;
+        }
+        .feature-keywords {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            justify-content: center;
+            max-width: 100%;
+        }
+        .keyword-tag {
+            background: linear-gradient(135deg, #F3E8FF 0%, #E9D5FF 100%);
+            color: #6B21A8;
+            padding: 0.4rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            flex: 0 1 calc(33.333% - 0.5rem);
+            min-width: 100px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            white-space: nowrap;
+            box-sizing: border-box;
+            text-align: center;
+        }
+        /* 마지막 2개는 50%씩 (5개일 때 3개/2개로 나누기) */
+        .feature-keywords .keyword-tag:nth-last-child(2),
+        .feature-keywords .keyword-tag:nth-last-child(1) {
+            flex: 0 1 calc(50% - 0.5rem);
+        }
+        .start-button {
+            background: linear-gradient(135deg, #8A2BE2 0%, #9370DB 100%);
+            color: white;
+            font-size: 1.5rem;
+            font-weight: 600;
+            padding: 1rem 3rem;
+            border-radius: 50px;
+            border: none;
+            margin-top: 4rem;
+            box-shadow: 0 4px 12px rgba(138, 43, 226, 0.4);
+            transition: all 0.3s ease;
+        }
+        .start-button:hover {
+            background: linear-gradient(135deg, #7A1BD2 0%, #836FFF 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(138, 43, 226, 0.5);
+            color: white;
+        }
+        /* 로딩 오버레이 */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(249, 247, 255, 0.95);
+            z-index: 2000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+        }
+        .loading-overlay.show {
+            display: flex;
+        }
+        .loading-content {
+            text-align: center;
+            max-width: 500px;
+            padding: 2rem;
+        }
+        .loading-spinner {
+            width: 60px;
+            height: 60px;
+            border: 5px solid #E6E6FA;
+            border-top: 5px solid #8A2BE2;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 2rem;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .loading-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #8A2BE2;
+            margin-bottom: 1rem;
+        }
+        .loading-message {
+            font-size: 1rem;
+            color: #666;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-light bg-transparent">
+        <div class="container">
+            <a class="navbar-brand" href="/">Wooram</a>
+            <div class="collapse navbar-collapse">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                    <li class="nav-item">
+                        <a class="nav-link" href="#"></a>
+                    </li>
+                </ul>
+                <ul class="navbar-nav">
+                    <li th:if="${userName == null}" class="nav-item"><a class="nav-link" href="/signup">회원가입</a></li>
+                    <li th:if="${userName == null}" class="nav-item"><a class="nav-link" href="/login">로그인</a></li>
+                    <li th:if="${userName != null}" class="nav-item">
+                        <span class="nav-link" th:text="|${userName}님 환영합니다|"></span>
+                    </li>
+                    <li th:if="${userName != null}" class="nav-item"><a class="nav-link" href="/logout">로그아웃</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container main-container">
+        <!-- 환영 메시지 표시 -->
+        <div th:if="${success}" class="alert alert-success alert-dismissible fade show" role="alert" style="max-width: 600px; margin: 0 auto 2rem;">
+            <span th:text="${success}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        
+        <h1 class="main-title">
+            신용이 없다고,<br>
+            기회가 없는 건 아니니까
+        </h1>
+        <p class="main-subtitle">
+            일상 속 데이터로,<br>
+            나의 신용을 <strong>우람차게!</strong>
+        </p>
+
+        <div class="row g-4">
+            <!-- 개인 맞춤형 리포트 -->
+            <div class="col-md-4">
+                <div class="placeholder-card">
+                    <img src="/images/business-report.png" alt="개인 맞춤형 리포트" class="feature-image" />
+                    <div class="feature-title">개인 맞춤형 리포트</div>
+                    <div class="feature-keywords">
+                        <span class="keyword-tag">AI 분석</span>
+                        <span class="keyword-tag">신용등급</span>
+                        <span class="keyword-tag">개인화</span>
+                        <span class="keyword-tag">상세 리포트</span>
+                        <span class="keyword-tag">데이터 기반</span>
+                    </div>
+                </div>
+            </div>
+            <!-- 우람봇 챗봇 -->
+            <div class="col-md-4">
+                <div class="placeholder-card">
+                    <img src="/images/woorambot.png" alt="Wooram Bot" class="feature-image" />
+                    <div class="feature-title">Wooram Bot</div>
+                    <div class="feature-keywords">
+                        <span class="keyword-tag">실시간 질의응답</span>
+                        <span class="keyword-tag">리포트 해석</span>
+                        <span class="keyword-tag">24/7 지원</span>
+                        <span class="keyword-tag">AI 대화</span>
+                        <span class="keyword-tag">맞춤 상담</span>
+                    </div>
+                </div>
+            </div>
+            <!-- AI가 고른 대출 -->
+            <div class="col-md-4">
+                <div class="placeholder-card">
+                    <img src="/images/loan.png" alt="AI가 선정한 대출" class="feature-image" />
+                    <div class="feature-title">AI가 선정한 대출</div>
+                    <div class="feature-keywords">
+                        <span class="keyword-tag">맞춤 상품</span>
+                        <span class="keyword-tag">조건 분석</span>
+                        <span class="keyword-tag">상품 비교</span>
+                        <span class="keyword-tag">신용 기반</span>
+                        <span class="keyword-tag">다양한 상품</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <a th:if="${userName == null}" href="/login" class="btn start-button">내 대안신용등급 알아보기</a>
+        <button th:if="${userName != null}" 
+                class="btn start-button"
+                th:data-username="${userName}"
+                th:text="|${userName}님의 대안신용등급 알아보기|"
+                onclick="showReportLoading(this.getAttribute('data-username'))">
+        </button>
+    </div>
+
+    <!-- 로딩 오버레이 -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-content">
+            <div class="loading-spinner"></div>
+            <div class="loading-title">리포트 생성 중...</div>
+            <div class="loading-message">
+                <p>AI가 고객님의 대안신용등급 리포트를 분석하고 있습니다.</p>
+                <p>잠시만 기다려주세요. 곧 완성됩니다! ✨</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="/webjars/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function showReportLoading(userName) {
+            const overlay = document.getElementById('loadingOverlay');
+            overlay.classList.add('show');
+            
+            // 리포트 페이지로 이동
+            // 리포트가 생성 중이면 자동으로 표시되고, 없으면 생성 후 표시됨
+            setTimeout(() => {
+                window.location.href = '/report';
+            }, 1000);
+        }
+        
+        // 페이지 로드 시 리포트가 이미 생성되었는지 확인
+        document.addEventListener('DOMContentLoaded', function() {
+            // URL 파라미터로 리포트 생성 완료 여부 확인 가능
+            const urlParams = new URLSearchParams(window.location.search);
+            if (urlParams.get('reportReady') === 'true') {
+                // 리포트가 준비되었으면 바로 이동
+                window.location.href = '/report';
+            }
+        });
+    </script>
+</body>
+</html>

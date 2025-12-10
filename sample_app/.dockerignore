@@ -1,0 +1,48 @@
+# Gradle
+.gradle/
+build/
+gradle/wrapper/gradle-wrapper.jar
+
+# IDE
+.idea/
+*.iml
+*.ipr
+*.iws
+.classpath
+.project
+.settings/
+*.nbproject/
+
+# Log files
+*.log
+
+# OS generated files
+.DS_Store
+Thumbs.db
+
+# Archives
+*.jar
+*.war
+*.zip
+*.tar
+*.gz
+
+# Git
+.git/
+.gitignore
+
+# Test files
+src/test/
+
+# Documentation
+*.md
+README.md
+
+# Docker files
+Dockerfile
+.dockerignore
+docker-compose.yml
+
+# Secrets (환경 변수로 관리)
+application-local.properties
+application.properties

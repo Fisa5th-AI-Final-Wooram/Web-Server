@@ -1,0 +1,64 @@
+version: '3.8'
+
+services:
+  # Spring Boot 애플리케이션
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: fisa-spring-app
+    ports:
+      - "8080:8080"
+    environment:
+      # Spring 설정
+      SPRING_PROFILES_ACTIVE: prod
+      # 외부 데이터베이스 설정 (application.properties 기반)
+      SPRING_DATASOURCE_URL: ${SPRING_DATASOURCE_URL:-jdbc:mysql://[아이피]:3306/[테이블명]?useSSL=false&useUnicode=true&serverTimezone=Asia/Seoul}
+      SPRING_DATASOURCE_USERNAME: ${SPRING_DATASOURCE_USERNAME:-[아이디]}
+      SPRING_DATASOURCE_PASSWORD: ${SPRING_DATASOURCE_PASSWORD:-[비밀번호]}
+      SPRING_JPA_SHOW_SQL: ${SPRING_JPA_SHOW_SQL:-false}
+      SPRING_JPA_HIBERNATE_DDL_AUTO: ${SPRING_JPA_HIBERNATE_DDL_AUTO:-update}
+      SPRING_JPA_PROPERTIES_HIBERNATE_FORMAT_SQL: ${SPRING_JPA_PROPERTIES_HIBERNATE_FORMAT_SQL:-true}
+      
+      # LLM 서비스 설정 (application.properties 기반)
+      LLM_SERVICE_URL: ${LLM_SERVICE_URL:-https://flavorless-athletic-leana.ngrok-free.dev}
+      LLM_SERVICE_TIMEOUT_CONNECT: ${LLM_SERVICE_TIMEOUT_CONNECT:-10000}
+      LLM_SERVICE_TIMEOUT_READ: ${LLM_SERVICE_TIMEOUT_READ:-200000}
+      
+      # Java 옵션
+      JAVA_OPTS: ${JAVA_OPTS:--Xmx512m -Xms256m}
+    restart: unless-stopped
+    # 외부 데이터베이스 사용 - 기본 bridge 네트워크로 외부 접근 가능
+
+  # 로컬 MySQL이 필요한 경우에만 사용 (주석 해제)
+  # db:
+  #   image: mysql:8.0
+  #   container_name: fisa-mysql-db
+  #   ports:
+  #     - "3306:3306"
+  #   environment:
+  #     MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-rootpassword}
+  #     MYSQL_DATABASE: ${MYSQL_DATABASE:-[테이블명]}
+  #     MYSQL_USER: ${SPRING_DATASOURCE_USERNAME:-[아이디]}
+  #     MYSQL_PASSWORD: ${SPRING_DATASOURCE_PASSWORD:-[비밀번호]}
+  #     TZ: Asia/Seoul
+  #   volumes:
+  #     - mysql_data:/var/lib/mysql
+  #     - ./init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+  #   healthcheck:
+  #     test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p$$MYSQL_ROOT_PASSWORD"]
+  #     interval: 10s
+  #     timeout: 5s
+  #     retries: 5
+  #   restart: unless-stopped
+  #   networks:
+  #     - fisa-network
+  #   command: --default-authentication-plugin=mysql_native_password --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+
+# volumes:
+#   mysql_data:
+#     driver: local
+
+# networks:
+#   fisa-network:
+#     driver: bridge

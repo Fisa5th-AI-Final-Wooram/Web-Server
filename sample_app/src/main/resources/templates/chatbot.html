@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Wooram Bot</title>
+    <link rel="stylesheet" href="/webjars/bootstrap/5.3.3/css/bootstrap.min.css"/>
+    <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+    <style>
+        body {
+            background-color: #F9F7FF;
+            font-family: "Pretendard Variable", Pretendard, sans-serif;
+        }
+        .chat-container {
+            display: flex;
+            flex-direction: column;
+            height: calc(100vh - 56px);
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        .chat-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        .chat-title {
+            font-size: 2rem;
+            font-weight: 600;
+            color: #8A2BE2;
+            margin-bottom: 0.5rem;
+        }
+        .chat-subtitle {
+            color: #666;
+            font-size: 0.9rem;
+        }
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1rem;
+            background-color: white;
+            border-radius: 16px;
+            margin-bottom: 1rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            min-height: 400px;
+            max-height: calc(100vh - 300px);
+        }
+        .message {
+            margin-bottom: 1rem;
+            display: flex;
+            flex-direction: column;
+        }
+        .message.user {
+            align-items: flex-end;
+        }
+        .message.bot {
+            align-items: flex-start;
+        }
+        .message-bubble {
+            max-width: 70%;
+            padding: 0.75rem 1rem;
+            border-radius: 16px;
+            word-wrap: break-word;
+        }
+        .message.user .message-bubble {
+            background-color: #8A2BE2;
+            color: white;
+        }
+        .message.bot .message-bubble {
+            background-color: #f0f0f0;
+            color: #333;
+        }
+        .message-time {
+            font-size: 0.75rem;
+            color: #999;
+            margin-top: 0.25rem;
+            padding: 0 0.5rem;
+        }
+        .chat-input-container {
+            display: flex;
+            gap: 0.5rem;
+            background-color: white;
+            padding: 1rem;
+            border-radius: 16px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        .chat-input {
+            flex: 1;
+            border: 1px solid #D8BFD8;
+            border-radius: 24px;
+            padding: 0.75rem 1.5rem;
+            font-size: 1rem;
+        }
+        .chat-input:focus {
+            outline: none;
+            border-color: #8A2BE2;
+        }
+        .send-button {
+            background-color: #8A2BE2;
+            color: white;
+            border: none;
+            border-radius: 24px;
+            padding: 0.75rem 2rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        .send-button:hover:not(:disabled) {
+            background-color: #7A1BD2;
+        }
+        .send-button:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #8A2BE2;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .action-buttons {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+        .action-button {
+            flex: 1;
+            padding: 0.75rem;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+        }
+        .action-button.report {
+            background-color: #8A2BE2;
+            color: white;
+        }
+        .action-button.report:hover:not(.disabled) {
+            background-color: #7A1BD2;
+        }
+        .action-button.report.disabled {
+            opacity: 0.5;
+            cursor: not-allowed !important;
+            pointer-events: none;
+        }
+        .action-button.dashboard {
+            background-color: #6c757d;
+            color: white;
+        }
+        .action-button.dashboard:hover {
+            background-color: #5a6268;
+        }
+        .alert {
+            margin-bottom: 1rem;
+        }
+        .faq-section {
+            margin-bottom: 1rem;
+        }
+        .faq-title {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 0.75rem;
+            font-weight: 500;
+        }
+        .faq-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+        .faq-button {
+            background-color: white;
+            border: 1.5px solid #D8BFD8;
+            border-radius: 20px;
+            padding: 0.6rem 1.2rem;
+            font-size: 0.9rem;
+            color: #6B21A8;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-weight: 500;
+            white-space: nowrap;
+        }
+        .faq-button:hover {
+            background-color: #F3E8FF;
+            border-color: #8A2BE2;
+            transform: translateY(-2px);
+            box-shadow: 0 2px 8px rgba(138, 43, 226, 0.15);
+        }
+        .faq-button:active {
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body>
+    <div th:replace="~{fragments :: navbar}"></div>
+
+    <div class="container chat-container">
+        <div class="chat-header">
+            <h1 class="chat-title">Wooram bot</h1>
+            <p class="chat-subtitle">리포트와 관련된 질문에 답변해드립니다</p>
+        </div>
+
+        <div class="action-buttons">
+            <a th:href="${userId != null ? '/report/' + userId : '#'}" 
+               id="reportButton" 
+               class="action-button report" 
+               th:classappend="${userId == null ? 'disabled' : ''}"
+               onclick="goToReport(event); return false;">📊 리포트 보기</a>
+        </div>
+        
+        <!-- userId를 JavaScript에서 사용할 수 있도록 hidden input 추가 -->
+        <input type="hidden" id="userIdValue" th:value="${userId}">
+
+        <div id="alertContainer"></div>
+
+        <div class="chat-messages" id="chatMessages">
+            <div class="message bot">
+                <div class="message-bubble">
+                    안녕하세요! 리포트와 관련된 질문을 해주세요.
+                </div>
+                <div class="message-time">시스템</div>
+            </div>
+        </div>
+
+        <!-- 자주 묻는 질문 -->
+        <div class="faq-section" id="faqSection">
+            <div class="faq-title">💡 자주 묻는 질문</div>
+            <div class="faq-buttons">
+                <button class="faq-button" onclick="selectFAQ('내 리포트를 요약해주세요')">
+                    내 리포트를 요약해주세요.
+                </button>
+                <button class="faq-button" onclick="selectFAQ('신용등급 올리는 방법을 알려주세요')">
+                    신용등급 올리는 방법을 알려주세요.
+                </button>
+                <button class="faq-button" onclick="selectFAQ('내 약점을 상세 분석해 주세요')">
+                    내 약점을 상세 분석해 주세요.
+                </button>
+            </div>
+        </div>
+
+        <div class="chat-input-container">
+            <input type="text" class="chat-input" id="messageInput" placeholder="궁금한 점 물어봐주세요!" onkeypress="handleKeyPress(event)">
+            <button class="send-button" id="sendButton" onclick="sendMessage()">전송</button>
+        </div>
+    </div>
+
+    <script src="/webjars/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let sessionId = 'session_' + Date.now();
+
+        function getUserId() {
+            // 1. URL 파라미터에서 가져오기
+            const urlParams = new URLSearchParams(window.location.search);
+            const urlUserId = urlParams.get('userId');
+            if (urlUserId) {
+                return urlUserId;
+            }
+            
+            // 2. Hidden input에서 가져오기 (서버에서 전달된 값)
+            const userIdValue = document.getElementById('userIdValue');
+            if (userIdValue && userIdValue.value) {
+                return userIdValue.value.trim();
+            }
+            
+            return null;
+        }
+
+        function updateReportButton() {
+            const reportButton = document.getElementById('reportButton');
+            if (!reportButton) {
+                return;
+            }
+            
+            const userId = getUserId();
+            
+            if (userId) {
+                reportButton.href = '/report/' + encodeURIComponent(userId);
+                reportButton.style.opacity = '1';
+                reportButton.style.cursor = 'pointer';
+                reportButton.classList.remove('disabled');
+            } else {
+                reportButton.href = '#';
+                reportButton.style.opacity = '0.5';
+                reportButton.style.cursor = 'not-allowed';
+                reportButton.classList.add('disabled');
+            }
+        }
+
+        function goToReport(event) {
+            event.preventDefault();
+            event.stopPropagation();
+            
+            const userId = getUserId();
+            
+            if (!userId) {
+                showAlert('고객 ID가 없습니다. URL에 userId 파라미터를 추가해주세요.', 'warning');
+                return false;
+            }
+            
+            window.location.href = '/report/' + encodeURIComponent(userId);
+            return false;
+        }
+
+        // 페이지 로드 시 리포트 버튼 업데이트 및 자동 메시지 전송
+        document.addEventListener('DOMContentLoaded', function() {
+            updateReportButton();
+            
+            // URL 파라미터에서 autoMessage 확인
+            const urlParams = new URLSearchParams(window.location.search);
+            const autoMessage = urlParams.get('autoMessage');
+            
+            if (autoMessage) {
+                // 약간의 지연 후 자동으로 메시지 전송 (페이지 로드 완료 대기)
+                setTimeout(function() {
+                    const messageInput = document.getElementById('messageInput');
+                    if (messageInput) {
+                        messageInput.value = decodeURIComponent(autoMessage);
+                        // 자동으로 전송
+                        sendMessage();
+                    }
+                }, 500);
+            }
+        });
+
+        function selectFAQ(question) {
+            const messageInput = document.getElementById('messageInput');
+            messageInput.value = question;
+            messageInput.focus();
+            // 자동으로 전송
+            sendMessage();
+        }
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        }
+
+        function addMessage(text, isUser) {
+            const messagesContainer = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message ' + (isUser ? 'user' : 'bot');
+            
+            const bubble = document.createElement('div');
+            bubble.className = 'message-bubble';
+            bubble.textContent = text;
+            
+            const time = document.createElement('div');
+            time.className = 'message-time';
+            time.textContent = isUser ? '나' : 'Wooram Bot';
+            
+            messageDiv.appendChild(bubble);
+            messageDiv.appendChild(time);
+            messagesContainer.appendChild(messageDiv);
+            
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        function showAlert(message, type = 'warning') {
+            const alertContainer = document.getElementById('alertContainer');
+            alertContainer.innerHTML = '<div class="alert alert-' + type + ' alert-dismissible fade show" role="alert">' +
+                message +
+                '<button type="button" class="btn-close" data-bs-dismiss="alert"></button>' +
+                '</div>';
+        }
+
+        async function sendMessage() {
+            const messageInput = document.getElementById('messageInput');
+            const sendButton = document.getElementById('sendButton');
+            
+            const message = messageInput.value.trim();
+            const userId = getUserId();
+            
+            if (!message) {
+                return;
+            }
+            
+            if (!userId) {
+                showAlert('고객 ID가 없습니다. URL에 userId 파라미터를 추가해주세요.', 'warning');
+                return;
+            }
+            
+            // 사용자 메시지 표시
+            addMessage(message, true);
+            messageInput.value = '';
+            
+            // FAQ 섹션 숨기기 (질문을 보낸 후)
+            const faqSection = document.getElementById('faqSection');
+            if (faqSection) {
+                faqSection.style.display = 'none';
+            }
+            
+            // 전송 버튼 비활성화 및 로딩 표시
+            sendButton.disabled = true;
+            sendButton.innerHTML = '<span class="loading"></span>';
+            
+            // 로딩 메시지 표시
+            const loadingMessageId = 'loading_' + Date.now();
+            const messagesContainer = document.getElementById('chatMessages');
+            const loadingDiv = document.createElement('div');
+            loadingDiv.id = loadingMessageId;
+            loadingDiv.className = 'message bot';
+            loadingDiv.innerHTML = '<div class="message-bubble"><span class="loading"></span> 답변을 생성하는 중...</div>';
+            messagesContainer.appendChild(loadingDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+            
+            try {
+                const response = await fetch('/api/chat/send', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        userId: userId,
+                        message: message,
+                        sessionId: sessionId
+                    })
+                });
+                
+                const data = await response.json();
+                
+                // 로딩 메시지 제거
+                const loadingElement = document.getElementById(loadingMessageId);
+                if (loadingElement) {
+                    loadingElement.remove();
+                }
+                
+                if (response.ok) {
+                    addMessage(data.answer, false);
+                    if (data.sources && data.sources.length > 0) {
+                        const sourcesText = '출처: ' + data.sources.join(', ');
+                        addMessage(sourcesText, false);
+                    }
+                    // FAQ 섹션 다시 표시 (답변 후)
+                    const faqSection = document.getElementById('faqSection');
+                    if (faqSection) {
+                        faqSection.style.display = 'block';
+                    }
+                } else {
+                    addMessage('오류: ' + (data.error || '응답을 받을 수 없습니다.'), false);
+                    showAlert(data.error || 'Wooram Bot 응답 중 오류가 발생했습니다.', 'danger');
+                }
+            } catch (error) {
+                // 로딩 메시지 제거
+                const loadingElement = document.getElementById(loadingMessageId);
+                if (loadingElement) {
+                    loadingElement.remove();
+                }
+                
+                addMessage('오류: ' + error.message, false);
+                showAlert('네트워크 오류가 발생했습니다. 서비스가 실행 중인지 확인해주세요.', 'danger');
+                console.error('Error:', error);
+                // 에러 발생 시에도 FAQ 섹션 다시 표시
+                const faqSection = document.getElementById('faqSection');
+                if (faqSection) {
+                    faqSection.style.display = 'block';
+                }
+            } finally {
+                sendButton.disabled = false;
+                sendButton.textContent = '전송';
+                messageInput.focus();
+            }
+        }
+    </script>
+</body>
+</html>

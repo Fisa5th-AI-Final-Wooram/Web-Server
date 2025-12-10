@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>AI 리포트</title>
+  <link rel="stylesheet" href="/webjars/bootstrap/5.3.3/css/bootstrap.min.css"/>
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    html, body {
+      background-color: #F9F7FF !important;
+      font-family: "Pretendard Variable", Pretendard, sans-serif;
+      min-height: 100vh;
+      width: 100%;
+    }
+    .navbar-brand {
+      font-weight: 800;
+      font-size: 2rem;
+      color: #8A2BE2 !important;
+    }
+    .card {
+      background-color: white !important;
+      border-radius: 16px;
+      padding: 1.5rem;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+      border: none;
+    }
+    .report-header {
+      border-bottom: 2px solid #dee2e6;
+      padding-bottom: 15px;
+      margin-bottom: 30px;
+    }
+    .container {
+      background-color: #F9F7FF !important;
+    }
+
+    /* Floating 챗봇 버튼 */
+    .chatbot-float-button {
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      width: 85px;
+      height: 85px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #ffffff 0%, #f5f5f5 100%);
+      color: white;
+      border: 4px solid white;
+      box-shadow: 0 8px 24px rgba(138, 43, 226, 0.5), 0 0 0 0 rgba(138, 43, 226, 0.7);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      transition: all 0.3s ease;
+      animation: pulse 2s infinite;
+      padding: 0;
+      overflow: hidden;
+    }
+    .chatbot-float-button img {
+      width: 48px;
+      height: 48px;
+      object-fit: contain;
+      display: block;
+    }
+    .chatbot-float-button:hover {
+      background: linear-gradient(135deg, #7A1BD2 0%, #836FFF 50%);
+      transform: scale(1.15);
+      box-shadow: 0 12px 32px rgba(138, 43, 226, 0.6), 0 0 0 8px rgba(138, 43, 226, 0.2);
+      animation: none;
+    }
+    .chatbot-float-button:active {
+      transform: scale(1.05);
+    }
+    @keyframes pulse {
+      0% {
+        box-shadow: 0 8px 24px rgba(138, 43, 226, 0.5), 0 0 0 0 rgba(138, 43, 226, 0.7);
+      }
+      50% {
+        box-shadow: 0 8px 24px rgba(138, 43, 226, 0.5), 0 0 0 12px rgba(138, 43, 226, 0);
+      }
+      100% {
+        box-shadow: 0 8px 24px rgba(138, 43, 226, 0.5), 0 0 0 0 rgba(138, 43, 226, 0);
+      }
+    }
+
+    /* 말풍선 툴팁 */
+    .chatbot-tooltip {
+      position: fixed;
+      bottom: 140px;
+      right: 30px;
+      background: linear-gradient(135deg, #8A2BE2 0%, #9370DB 100%);
+      color: white;
+      padding: 20px 28px;
+      border-radius: 24px;
+      box-shadow: 0 8px 24px rgba(138, 43, 226, 0.4);
+      font-size: 18px;
+      font-weight: 600;
+      z-index: 1001;
+      opacity: 0;
+      transform: translateY(10px) scale(0.9);
+      pointer-events: none;
+      transition: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+      max-width: 350px;
+      line-height: 1.6;
+    }
+    .chatbot-tooltip .tooltip-text {
+      white-space: nowrap;
+      display: inline-block;
+    }
+    .chatbot-tooltip.show {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+    .chatbot-tooltip::after {
+      content: '';
+      position: absolute;
+      bottom: -12px;
+      right: 35px;
+      width: 0;
+      height: 0;
+      border-left: 14px solid transparent;
+      border-right: 14px solid transparent;
+      border-top: 14px solid #8A2BE2;
+    }
+    .chatbot-tooltip .close-tooltip {
+      position: absolute;
+      top: 10px;
+      right: 12px;
+      background: rgba(255, 255, 255, 0.3);
+      border: none;
+      color: white;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+      transition: background-color 0.2s;
+      font-weight: bold;
+    }
+    .chatbot-tooltip .close-tooltip:hover {
+      background: rgba(255, 255, 255, 0.5);
+    }
+
+    /* 챗봇 사이드 패널 */
+    .chatbot-sidebar {
+      position: fixed;
+      top: 0;
+      right: -450px;
+      width: 450px;
+      height: 100vh;
+      background-color: white;
+      box-shadow: -4px 0 12px rgba(0,0,0,0.15);
+      z-index: 1050;
+      transition: right 0.3s ease;
+      display: flex;
+      flex-direction: column;
+    }
+    .chatbot-sidebar.open {
+      right: 0;
+    }
+    .chatbot-sidebar-header {
+      padding: 1.5rem;
+      border-bottom: 2px solid #dee2e6;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background-color: #8A2BE2;
+      color: white;
+    }
+    .chatbot-sidebar-header h3 {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .chatbot-sidebar-header h3 img {
+      width: 32px;
+      height: 32px;
+      object-fit: contain;
+      animation: bounce 2s infinite;
+    }
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+    .chatbot-close-btn {
+      background: none;
+      border: none;
+      color: white;
+      font-size: 1.5rem;
+      cursor: pointer;
+      padding: 0;
+      width: 30px;
+      height: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      transition: background-color 0.2s;
+    }
+    .chatbot-close-btn:hover {
+      background-color: rgba(255,255,255,0.2);
+    }
+
+    /* 메시지 리스트 */
+    .chatbot-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 1rem 1.25rem 1.25rem 1rem;
+      background-color: #f8f9fa;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .chatbot-message {
+      display: flex;
+      flex-direction: column;
+      max-width: 100%;
+    }
+
+    .chatbot-message-bubble {
+      display: inline-block;
+      width: fit-content;
+      max-width: 100%;
+      padding: 0.75rem 1rem;
+      border-radius: 16px;
+      word-wrap: break-word;
+      line-height: 1.6;
+      font-size: 0.95rem;
+      white-space: normal;
+      word-break: keep-all;
+    }
+
+    .chatbot-message-bubble p {
+      margin: 0 0 0.35rem 0;
+    }
+    .chatbot-message-bubble ul {
+      margin: 0.2rem 0;
+      padding-left: 1.2rem;
+    }
+    .chatbot-message-bubble li {
+      margin-bottom: 0.15rem;
+    }
+    .chatbot-message-bubble p:last-child,
+    .chatbot-message-bubble ul:last-child {
+      margin-bottom: 0;
+    }
+
+    .chatbot-message.bot {
+      align-items: flex-start;
+      text-align: left;
+    }
+    .chatbot-message.bot .chatbot-message-bubble {
+      background-color: #ffffff;
+      color: #333;
+      border: 1px solid #dee2e6;
+      align-self: flex-start;
+      margin-left: 0;
+      margin-right: 0;
+      text-align: left !important;
+    }
+    .chatbot-message.bot .chatbot-message-bubble * {
+      text-align: left !important;
+    }
+
+    .chatbot-message.user {
+      align-items: flex-end;
+      text-align: right;
+    }
+    .chatbot-message.user .chatbot-message-bubble {
+      background-color: #8A2BE2;
+      color: #fff;
+      align-self: flex-end;
+      margin-left: 0;
+      margin-right: 0;
+      text-align: right !important;
+    }
+    .chatbot-message.user .chatbot-message-bubble * {
+      text-align: right !important;
+    }
+
+    .chatbot-message-time {
+      font-size: 0.7rem;
+      color: #999;
+      margin-top: 0.1rem;
+      padding: 0 0.5rem;
+    }
+    .chatbot-message.bot .chatbot-message-time {
+      align-self: flex-start;
+      text-align: left;
+    }
+    .chatbot-message.user .chatbot-message-time {
+      align-self: flex-end;
+      text-align: right;
+    }
+
+    .chatbot-message.bot.text-center,
+    .chatbot-message.bot .text-center {
+      text-align: left !important;
+    }
+    .chatbot-message.user.text-center,
+    .chatbot-message.user .text-center {
+      text-align: right !important;
+    }
+
+    .chatbot-input-container {
+      padding: 1rem;
+      border-top: 1px solid #dee2e6;
+      background-color: white;
+      display: flex;
+      gap: 0.5rem;
+    }
+    .chatbot-input {
+      flex: 1;
+      border: 1px solid #D8BFD8;
+      border-radius: 24px;
+      padding: 0.75rem 1.5rem;
+      font-size: 0.9rem;
+    }
+    .chatbot-input:focus {
+      outline: none;
+      border-color: #8A2BE2;
+    }
+    .chatbot-send-btn {
+      background-color: #8A2BE2;
+      color: white;
+      border: none;
+      border-radius: 24px;
+      padding: 0.75rem 1.5rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+    .chatbot-send-btn:hover:not(:disabled) {
+      background-color: #7A1BD2;
+    }
+    .chatbot-send-btn:disabled {
+      background-color: #ccc;
+      cursor: not-allowed;
+    }
+    .chatbot-faq-section {
+      padding: 1rem;
+      border-top: 1px solid #dee2e6;
+      background-color: #f8f9fa;
+    }
+    .chatbot-faq-title {
+      font-size: 0.85rem;
+      color: #666;
+      margin-bottom: 0.75rem;
+      font-weight: 500;
+    }
+    .chatbot-faq-buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .chatbot-faq-button {
+      background-color: white;
+      border: 1.5px solid #D8BFD8;
+      border-radius: 16px;
+      padding: 0.6rem 1rem;
+      font-size: 0.85rem;
+      color: #6B21A8;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-weight: 500;
+      text-align: left;
+      width: 100%;
+    }
+    .chatbot-faq-button:hover {
+      background-color: #F3E8FF;
+      border-color: #8A2BE2;
+      transform: translateX(4px);
+      box-shadow: 0 2px 6px rgba(138, 43, 226, 0.15);
+    }
+    .chatbot-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0,0,0,0.3);
+      z-index: 1040;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.3s ease, visibility 0.3s ease;
+    }
+    .chatbot-overlay.show {
+      opacity: 1;
+      visibility: visible;
+    }
+    .loading {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      border: 2px solid #f3f3f3;
+      border-top: 2px solid #8A2BE2;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+<div th:replace="~{fragments :: navbar}"></div>
+
+<div class="container my-4" style="background-color: #F9F7FF !important; min-height: calc(100vh - 200px); width: 100%;">
+
+  <div th:if="${error}" class="alert alert-danger" role="alert">
+    <span th:text="${error}">오류 메시지</span>
+  </div>
+
+  <!-- 리포트 생성 중 메시지 -->
+  <div th:if="${reportHtml == null && error == null}" class="card p-4 text-center">
+    <div class="py-5">
+      <div class="loading" style="width: 50px; height: 50px; border-width: 4px; margin: 0 auto 2rem;"></div>
+      <h4 class="mb-3" style="color: #8A2BE2;">리포트 생성 중입니다...</h4>
+      <p class="text-muted mb-4">
+        AI가 고객님의 대안신용등급 리포트를 분석하고 있습니다.<br>
+        잠시만 기다려주세요. 곧 완성됩니다! ✨
+      </p>
+      <p class="text-muted small">
+        리포트 생성에는 보통 1-2분 정도 소요됩니다.
+      </p>
+      <button class="btn btn-outline-primary mt-3" onclick="location.reload()">새로고침</button>
+    </div>
+  </div>
+
+  <div th:if="${reportHtml}" class="card p-4">
+    <div th:utext="${reportHtml}"></div>
+
+    <!-- PDF 다운로드 버튼 -->
+    <div class="d-flex justify-content-center mt-4 pt-4" style="border-top: 1px solid #e5e7eb;">
+      <button onclick="downloadReportPdf()"
+              class="btn"
+              id="pdfDownloadBtn"
+              style="background-color: #8A2BE2; color: white; font-weight: 600; padding: 0.75rem 2rem; border-radius: 8px; border: none; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; transition: background-color 0.2s;">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16" style="margin-right: 4px;">
+          <path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5z"/>
+          <path d="M7.646 11.854a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 10.293V1.5a.5.5 0 0 0-1 0v8.793L5.354 8.146a.5.5 0 1 0-.708.708l3 3z"/>
+        </svg>
+        PDF 다운로드
+      </button>
+    </div>
+  </div>
+
+  <style>
+    #pdfDownloadBtn:hover:not(:disabled) { background-color: #7A1BD2 !important; }
+    #pdfDownloadBtn:active:not(:disabled) { background-color: #6A1BC2 !important; }
+  </style>
+
+</div>
+
+<!-- 말풍선 툴팁 -->
+<div class="chatbot-tooltip" id="chatbotTooltip">
+  <button class="close-tooltip" onclick="closeTooltip()" title="닫기">×</button>
+  <div class="tooltip-text">궁금한 게 있으면 제게 물어보세요!</div>
+</div>
+
+<!-- Floating 챗봇 버튼 -->
+<button class="chatbot-float-button" id="chatbotFloatButton" onclick="toggleChatbot()" title="💬 리포트에 대해 질문하기">
+  <img src="/images/woorambot.png" alt="챗봇" />
+</button>
+
+<!-- 챗봇 오버레이 -->
+<div class="chatbot-overlay" id="chatbotOverlay" onclick="closeChatbot()"></div>
+
+<!-- 챗봇 사이드 패널 -->
+<div class="chatbot-sidebar" id="chatbotSidebar">
+  <div class="chatbot-sidebar-header">
+    <h3>
+      <img src="/images/woorambot.png" alt="Wooram Bot" />
+      Wooram Bot
+    </h3>
+    <button class="chatbot-close-btn" onclick="closeChatbot()" title="닫기">×</button>
+  </div>
+
+  <div class="chatbot-messages" id="chatbotMessages">
+    <div class="chatbot-message bot">
+      <div class="chatbot-message-bubble">
+        안녕하세요, Wooram Bot입니다!<br><br>신용등급 해석부터 개선 방향까지,<br>대안신용등급 리포트 관련 질문을 도와드립니다.
+      </div>
+      <div class="chatbot-message-time">Wooram Bot</div>
+    </div>
+  </div>
+
+  <!-- 자주 묻는 질문 -->
+  <div class="chatbot-faq-section" id="chatbotFaqSection">
+    <div class="chatbot-faq-title">💡 자주 묻는 질문</div>
+    <div class="chatbot-faq-buttons">
+      <button class="chatbot-faq-button" onclick="selectChatbotFAQ('내 리포트를 요약해주세요.')">
+        내 리포트를 요약해주세요.
+      </button>
+      <button class="chatbot-faq-button" onclick="selectChatbotFAQ('신용등급 올리는 방법을 알려주세요.')">
+        신용등급 올리는 방법을 알려주세요.
+      </button>
+      <button class="chatbot-faq-button" onclick="selectChatbotFAQ('내 약점을 상세 분석해 주세요.')">
+        내 약점을 상세 분석해 주세요.
+      </button>
+    </div>
+  </div>
+
+  <div class="chatbot-input-container">
+    <input type="text" class="chatbot-input" id="chatbotInput" placeholder="궁금한 점 물어봐주세요!" onkeypress="handleChatbotKeyPress(event)">
+    <button class="chatbot-send-btn" id="chatbotSendBtn" onclick="sendChatbotMessage()">전송</button>
+  </div>
+</div>
+
+<input type="hidden" id="userIdValue" th:value="${userId}">
+
+<script src="/webjars/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
+<script th:inline="javascript">
+  /*<![CDATA[*/
+  function downloadReportPdf() {
+    const userId = /*[[${userId}]]*/ null;
+    if (!userId) {
+      alert('고객 ID를 찾을 수 없습니다.');
+      return;
+    }
+
+    const btn = document.getElementById('pdfDownloadBtn');
+    const originalText = btn.innerHTML;
+
+    btn.disabled = true;
+    btn.style.opacity = '0.7';
+    btn.style.cursor = 'not-allowed';
+    btn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16" style="margin-right: 4px;"><circle cx="8" cy="8" r="7" stroke="currentColor" stroke-width="2" fill="none" stroke-dasharray="31.416" stroke-dashoffset="31.416"><animate attributeName="stroke-dasharray" dur="2s" values="0 31.416;15.708 15.708;0 31.416;0 31.416" repeatCount="indefinite"/><animate attributeName="stroke-dashoffset" dur="2s" values="0;-15.708;-31.416;-31.416" repeatCount="indefinite"/></circle></svg> PDF 생성 중...';
+
+    fetch('/api/report/pdf/' + userId)
+      .then(response => {
+        if (!response.ok) {
+          return response.json().then(err => {
+            throw new Error(err.error || 'PDF 생성에 실패했습니다.');
+          });
+        }
+        return response.blob();
+      })
+      .then(blob => {
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+
+        const date = new Date().toISOString().split('T')[0].replace(/-/g, '');
+        a.download = 'report_' + date + '.pdf';
+
+        document.body.appendChild(a);
+        a.click();
+        window.URL.revokeObjectURL(url);
+        document.body.removeChild(a);
+      })
+      .catch(error => {
+        alert('PDF 다운로드 중 오류가 발생했습니다: ' + error.message);
+        console.error('PDF 다운로드 오류:', error);
+      })
+      .finally(() => {
+        btn.disabled = false;
+        btn.style.opacity = '1';
+        btn.style.cursor = 'pointer';
+        btn.innerHTML = originalText;
+      });
+  }
+  /*]]>*/
+</script>
+
+<script>
+  let chatbotSessionId = 'session_' + Date.now();
+
+  function getUserId() {
+    const el = document.getElementById('userIdValue');
+    return el && el.value ? el.value.trim() : null;
+  }
+
+  let tooltipTimeout = null;
+
+  function showTooltip() {
+    const tooltip = document.getElementById('chatbotTooltip');
+    if (tooltip && !tooltip.classList.contains('show')) {
+      if (tooltipTimeout) clearTimeout(tooltipTimeout);
+      tooltip.classList.add('show');
+    }
+  }
+
+  function closeTooltip() {
+    const tooltip = document.getElementById('chatbotTooltip');
+    if (tooltip) {
+      tooltip.classList.remove('show');
+      if (tooltipTimeout) {
+        clearTimeout(tooltipTimeout);
+        tooltipTimeout = null;
+      }
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', function() {
+    showTooltip();
+    const floatButton = document.getElementById('chatbotFloatButton');
+    if (floatButton) {
+      floatButton.addEventListener('mouseenter', showTooltip);
+    }
+  });
+
+  function toggleChatbot() {
+    const sidebar = document.getElementById('chatbotSidebar');
+    const overlay = document.getElementById('chatbotOverlay');
+    if (sidebar.classList.contains('open')) {
+      closeChatbot();
+    } else {
+      closeTooltip();
+      sidebar.classList.add('open');
+      overlay.classList.add('show');
+      document.getElementById('chatbotInput').focus();
+    }
+  }
+
+  function closeChatbot() {
+    const sidebar = document.getElementById('chatbotSidebar');
+    const overlay = document.getElementById('chatbotOverlay');
+    sidebar.classList.remove('open');
+    overlay.classList.remove('show');
+  }
+
+  function selectChatbotFAQ(question) {
+    const chatbotInput = document.getElementById('chatbotInput');
+    chatbotInput.value = question;
+    chatbotInput.focus();
+    sendChatbotMessage();
+  }
+
+  function handleChatbotKeyPress(event) {
+    if (event.key === 'Enter') {
+      sendChatbotMessage();
+    }
+  }
+
+  // *** 핵심: 줄글을 자동으로 "문장별 불릿"으로 정리 ***
+    // 줄바꿈 기준으로만 깔끔하게 단락 나누기 (불릿 아이콘 없음)
+  // LLM 응답을 보기 좋게 렌더링
+function renderChatText(rawText) {
+  // 0. 먼저 나열식 기호들 앞에 줄바꿈을 강제로 넣어줌
+  let text = rawText;
+
+  // ● 불릿이 한 줄에 여러 개 붙어 있을 때 → 각각 앞에 줄바꿈
+  text = text.replace(/●\s*/g, '\n● ');
+
+  // 1) 2) 3) 같은 단계 번호도 앞에 줄바꿈
+  text = text.replace(/([0-9]+)\)\s*/g, '\n$1) ');
+
+  // 줄바꿈이 너무 많아지면 2개까지만 남기기
+  text = text.replace(/\n{3,}/g, '\n\n');
+
+  const container = document.createElement('div');
+
+  const hasNewline = text.includes('\n');
+  const hasListSyntax =
+    text.includes('\n- ') ||
+    text.trim().startsWith('- ') ||
+    text.includes('\n● ') ||
+    text.trim().startsWith('● ');
+
+  // 1) 줄바꿈/불릿 전혀 없는 아주 긴 문장 → 문장 단위로 p 분리
+  if (!hasNewline && !hasListSyntax && text.length > 120) {
+    const sentences = text
+      .split(/(?<=[\.?!])\s+/)
+      .map(s => s.trim())
+      .filter(s => s.length > 0);
+
+    sentences.forEach(s => {
+      const p = document.createElement('p');
+      p.textContent = s;
+      container.appendChild(p);
+    });
+
+    return container.innerHTML;
+  }
+
+  // 2) 기본: 줄 단위로 쪼개면서
+  //   - "- " / "● " 시작 줄은 bullet list
+  //   - 나머지는 p
+  const lines = text.split(/\r?\n/);
+  let currentList = null;
+
+  lines.forEach(rawLine => {
+    const trimmed = rawLine.trim();
+
+    // 빈 줄 → 단락 사이 여백
+    if (!trimmed) {
+      currentList = null;
+      const spacer = document.createElement('div');
+      spacer.style.height = '0.35rem';
+      container.appendChild(spacer);
+      return;
+    }
+
+    // "- " 또는 "● " 로 시작하면 bullet
+    if (trimmed.startsWith('- ') || trimmed.startsWith('● ')) {
+      if (!currentList) {
+        currentList = document.createElement('ul');
+        currentList.style.paddingLeft = '1.1rem';
+        currentList.style.margin = '0 0 0.35rem 0';
+        container.appendChild(currentList);
+      }
+      const li = document.createElement('li');
+      // "- " / "● " 기호 제거
+      li.textContent = trimmed.substring(2);
+      currentList.appendChild(li);
+    } else {
+      // 일반 줄 → p
+      currentList = null;
+      const p = document.createElement('p');
+      p.textContent = trimmed;
+      container.appendChild(p);
+    }
+  });
+
+  return container.innerHTML;
+}
+
+
+  function addChatbotMessage(text, isUser) {
+    const messagesContainer = document.getElementById('chatbotMessages');
+    const messageDiv = document.createElement('div');
+    messageDiv.className = 'chatbot-message ' + (isUser ? 'user' : 'bot');
+
+    const bubble = document.createElement('div');
+    bubble.className = 'chatbot-message-bubble';
+    bubble.innerHTML = isUser ? text : renderChatText(text);
+
+    const time = document.createElement('div');
+    time.className = 'chatbot-message-time';
+    time.textContent = isUser ? '나' : 'Wooram Bot';
+
+    messageDiv.appendChild(bubble);
+    messageDiv.appendChild(time);
+    messagesContainer.appendChild(messageDiv);
+
+    messagesContainer.scrollTop = messagesContainer.scrollHeight;
+  }
+
+  async function sendChatbotMessage() {
+    const chatbotInput = document.getElementById('chatbotInput');
+    const sendButton = document.getElementById('chatbotSendBtn');
+
+    const message = chatbotInput.value.trim();
+    if (!message) return;
+
+    addChatbotMessage(message, true);
+    chatbotInput.value = '';
+
+    const faqSection = document.getElementById('chatbotFaqSection');
+    if (faqSection) faqSection.style.display = 'none';
+
+    const userId = getUserId();
+    if (!userId) {
+      addChatbotMessage('오류: 고객 ID가 없습니다. 리포트 페이지에서만 챗봇을 사용할 수 있습니다.', false);
+      return;
+    }
+
+    sendButton.disabled = true;
+    sendButton.innerHTML = '<span class="loading"></span>';
+
+    const loadingMessageId = 'loading_' + Date.now();
+    const messagesContainer = document.getElementById('chatbotMessages');
+    const loadingDiv = document.createElement('div');
+    loadingDiv.id = loadingMessageId;
+    loadingDiv.className = 'chatbot-message bot';
+    loadingDiv.innerHTML = '<div class="chatbot-message-bubble"><span class="loading"></span> 답변을 생성하는 중...</div>';
+    messagesContainer.appendChild(loadingDiv);
+    messagesContainer.scrollTop = messagesContainer.scrollHeight;
+
+    try {
+      const response = await fetch('/api/chat/send', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ userId, message, sessionId: chatbotSessionId })
+      });
+
+      const data = await response.json();
+      const loadingElement = document.getElementById(loadingMessageId);
+      if (loadingElement) loadingElement.remove();
+
+      if (response.ok) {
+        addChatbotMessage(data.answer, false);
+        if (data.sources && data.sources.length > 0) {
+          addChatbotMessage('출처: ' + data.sources.join(', '), false);
+        }
+        if (faqSection) faqSection.style.display = 'block';
+      } else {
+        addChatbotMessage('오류: ' + (data.error || '응답을 받을 수 없습니다.'), false);
+      }
+    } catch (error) {
+      const loadingElement = document.getElementById(loadingMessageId);
+      if (loadingElement) loadingElement.remove();
+      addChatbotMessage('오류: ' + error.message, false);
+      console.error('Error:', error);
+      if (faqSection) faqSection.style.display = 'block';
+    } finally {
+      sendButton.disabled = false;
+      sendButton.textContent = '전송';
+      chatbotInput.focus();
+    }
+  }
+</script>
+</body>
+</html>

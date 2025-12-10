@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Wooram 로그인</title>
+    <link rel="stylesheet" href="/webjars/bootstrap/5.3.3/css/bootstrap.min.css"/>
+    <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+    <style>
+        body {
+            background-color: #F9F7FF;
+            font-family: "Pretendard Variable", Pretendard, sans-serif;
+        }
+        .navbar-brand {
+            font-weight: 800;
+            font-size: 2rem;
+            color: #8A2BE2 !important;
+            font-family: "Pretendard Variable", Pretendard, sans-serif;
+        }
+        .center-container {
+            max-width: 400px;
+            margin: 5rem auto;
+            text-align: center;
+        }
+        .form-control {
+            background-color: #F0F0F8;
+            border: none;
+            height: 50px;
+        }
+        .main-btn {
+            background-color: #D8BFD8;
+            color: white;
+            font-weight: 600;
+            width: 100%;
+            padding: 0.75rem;
+            border: none;
+        }
+        .main-btn:hover {
+            background-color: #BAA1BA;
+        }
+        .social-btn {
+            width: 100%;
+            padding: 0.75rem;
+            font-weight: 600;
+            border: none;
+        }
+        .naver-btn { background-color: #03C75A; color: white; }
+        .kakao-btn { background-color: #FEE500; color: black; }
+    </style>
+</head>
+<body>
+    <div th:replace="~{fragments :: navbar}"></div>
+
+    <div class="container center-container">
+        <h2 class="fw-bold mb-4">로그인</h2>
+        
+        <!-- 에러 메시지 표시 -->
+        <div th:if="${error}" class="alert alert-danger" role="alert" th:text="${error}"></div>
+        
+        <!-- 성공 메시지 표시 -->
+        <div th:if="${success}" class="alert alert-success" role="alert" th:text="${success}"></div>
+        
+        <form method="post" action="/login">
+            <div class="mb-3">
+                <input type="text" class="form-control" name="username" placeholder="아이디" required>
+            </div>
+            <div class="mb-3">
+                <input type="password" class="form-control" name="password" placeholder="비밀번호" required>
+            </div>
+            <button type="submit" class="btn main-btn mb-3">Wooram 로그인</button>
+            <div class="d-flex justify-content-center gap-3 mb-4">
+                <a href="/signup" class="text-muted small">회원가입</a>
+            </div>
+        </form>
+    </div>
+
+    <script src="/webjars/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

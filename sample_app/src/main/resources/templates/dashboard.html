@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>CCI 대시보드</title>
+  <link rel="stylesheet" href="/webjars/bootstrap/5.3.3/css/bootstrap.min.css"/>
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <style>
+    body {
+        background-color: #F9F7FF;
+        font-family: "Pretendard Variable", Pretendard, sans-serif;
+    }
+    .kpi-card {
+      background-color: white;
+      border-radius: 16px;
+      padding: 1.5rem;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+    }
+    .chart-card {
+      background-color: white;
+      border-radius: 16px;
+      padding: 1.5rem;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+    }
+  </style>
+</head>
+<body>
+<div th:replace="~{fragments :: navbar}"></div>
+
+<div class="container my-4">
+  <div class="row g-3">
+    <div class="col-md-3"><div class="p-4 kpi-card">
+      <div class="text-muted small">평균 CCI</div>
+      <div class="display-6 fw-bold" th:text="${avgCci}">712</div>
+    </div></div>
+    <div class="col-md-3"><div class="p-4 kpi-card">
+      <div class="text-muted small">Thin Filer 비중</div>
+      <div class="display-6 fw-bold" th:text="${#numbers.formatPercent(thinRate,1,0)}">38%</div>
+    </div></div>
+    <div class="col-md-3"><div class="p-4 kpi-card">
+      <div class="text-muted small">데이터 커버리지</div>
+      <div class="display-6 fw-bold" th:text="${coverageQ}">2025 Q2</div>
+    </div></div>
+    <div class="col-md-3"><div class="p-4 kpi-card">
+      <div class="text-muted small">리스크 민감군</div>
+      <div class="display-6 fw-bold" th:text="${#numbers.formatPercent(riskShare,1,0)}">21%</div>
+    </div></div>
+  </div>
+
+  <div class="row g-3 mt-1">
+    <div class="col-lg-8">
+      <div class="p-3 chart-card">
+        <h5 class="mb-3">CCI 분기 추이</h5>
+        <canvas id="lineChart"></canvas>
+      </div>
+    </div>
+    <div class="col-lg-4">
+      <div class="p-3 chart-card">
+        <h5 class="mb-3">요인별 평균 기여도</h5>
+        <canvas id="barChart"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="/webjars/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
+<script src="/webjars/chart.js/4.4.1/dist/chart.umd.js"></script>
+<script>
+  const primaryColor = '#8A2BE2';
+
+  new Chart(document.getElementById('lineChart'), {
+    type: 'line',
+    data: {
+      labels: ['2023Q3','Q4','2024Q1','Q2','Q3','Q4','2025Q1','Q2'],
+      datasets: [{
+        label: '평균 CCI',
+        data: [705,707,709,710,712,713,711,712],
+        borderColor: primaryColor,
+        backgroundColor: 'rgba(138, 43, 226, 0.1)',
+        fill: true,
+        tension: 0.4
+      }]
+    }
+  });
+
+  new Chart(document.getElementById('barChart'), {
+    type: 'bar',
+    data: {
+      labels: ['잔액부족','구독','통신','공과금','SNS/이커','학자금'],
+      datasets: [{
+        label: '평균 패널티',
+        data: [40,22,18,10,28,35],
+        backgroundColor: primaryColor
+      }]
+    }
+  });
+</script>
+</body>
+</html>

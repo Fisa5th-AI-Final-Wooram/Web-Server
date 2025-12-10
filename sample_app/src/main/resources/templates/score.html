@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>CCI 점수 상세</title>
+  <link rel="stylesheet" href="/webjars/bootstrap/5.3.3/css/bootstrap.min.css"/>
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <style>
+    body {
+        background-color: #F9F7FF;
+        font-family: "Pretendard Variable", Pretendard, sans-serif;
+    }
+    .card {
+      background-color: white;
+      border-radius: 16px;
+      padding: 1.5rem;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+      border: none;
+    }
+  </style>
+</head>
+<body>
+<div th:replace="~{fragments :: navbar}"></div>
+
+<div class="container my-4">
+  <div class="row g-4">
+    <div class="col-md-4">
+      <div class="card text-center">
+        <h5 class="mb-3" th:text="'사용자 ' + ${userId}">사용자 1</h5>
+        <canvas id="gauge" width="280" height="280"></canvas>
+        <div class="mt-3 fs-4 fw-bold"><span th:text="${score}">690</span> / 1000</div>
+      </div>
+    </div>
+    <div class="col-md-8">
+      <div class="card">
+        <h5 class="mb-3">요인별 패널티</h5>
+        <canvas id="factors"></canvas>
+      </div>
+      <div class="card mt-4">
+        <h5 class="mb-2">개선 제안</h5>
+        <ul class="mb-0">
+          <li>통신비/공과금 자동이체 등록으로 연체 방지</li>
+          <li>구독 서비스 정리(저빈도 사용 항목 해지)</li>
+          <li>잔액 알림(위험 임계치 10% 전 경고) 활성화</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="/webjars/chart.js/4.4.1/dist/chart.umd.js"></script>
+<script th:inline="javascript">
+  const score = /*[[${score}]]*/ 690;
+  const primaryColor = '#8A2BE2';
+
+  new Chart(document.getElementById('gauge'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Score','Rest'],
+      datasets: [{
+        data: [score, 1000-score],
+        backgroundColor: [primaryColor, '#e9ecef']
+      }]
+    },
+    options: { cutout: '70%', plugins: { legend:{display:false} } }
+  });
+
+  const penalties = /*[[${breakdown}]]*/ [80,50,25,10,35,40];
+  new Chart(document.getElementById('factors'), {
+    type: 'bar',
+    data: {
+      labels: ['잔액부족','정기구독','통신','공과금','SNS/이커','학자금'],
+      datasets: [{
+        label: '패널티',
+        data: penalties,
+        backgroundColor: primaryColor
+      }]
+    }
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,34 @@
+# Gradle
+.gradle/
+build/
+
+# IDE
+.idea/
+*.iml
+*.ipr
+*.iws
+.classpath
+.project
+.settings/
+*.nbproject/
+
+# Log files
+*.log
+
+# OS generated files
+.DS_Store
+Thumbs.db
+
+# Archives
+*.jar
+*.war
+*.zip
+*.tar
+*.gz
+
+# Secrets
+application-local.properties
+application.properties
+COMMIT_MESSAGE.txt
+.env*
+*.properties

@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Wooram 회원가입</title>
+    <link rel="stylesheet" href="/webjars/bootstrap/5.3.3/css/bootstrap.min.css"/>
+    <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+    <style>
+        body {
+            background-color: #F9F7FF;
+            font-family: "Pretendard Variable", Pretendard, sans-serif;
+        }
+        .navbar-brand {
+            font-weight: 800;
+            font-size: 2rem;
+            color: #8A2BE2 !important;
+            font-family: "Pretendard Variable", Pretendard, sans-serif;
+        }
+        .center-container {
+            max-width: 600px;
+            margin: 3rem auto;
+        }
+        .form-control {
+            background-color: #F0F0F8;
+            border: none;
+            height: 50px;
+        }
+        .main-btn {
+            background-color: #D8BFD8;
+            color: white;
+            font-weight: 600;
+            width: 100%;
+            padding: 0.75rem;
+            border: none;
+        }
+        .main-btn:hover {
+            background-color: #BAA1BA;
+        }
+    </style>
+</head>
+<body>
+    <div th:replace="~{fragments :: navbar}"></div>
+
+    <div class="container center-container">
+        <h2 class="fw-bold mb-4 text-center">회원가입</h2>
+        
+        <!-- 에러 메시지 표시 -->
+        <div th:if="${error}" class="alert alert-danger" role="alert" th:text="${error}"></div>
+        
+        <!-- 성공 메시지 표시 -->
+        <div th:if="${success}" class="alert alert-success" role="alert" th:text="${success}"></div>
+        
+        <form method="post" action="/signup">
+            <div class="mb-3">
+                <label class="form-label">아이디*</label>
+                <input type="text" class="form-control" name="username" required>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">비밀번호*</label>
+                <input type="password" class="form-control" name="password" id="password" required>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">비밀번호 확인*</label>
+                <input type="password" class="form-control" name="passwordConfirm" id="passwordConfirm" required>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">이름*</label>
+                <input type="text" class="form-control" name="name" required>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">이메일*</label>
+                <input type="email" class="form-control" name="email" id="email" required>
+            </div>
+            
+            <hr class="my-4">
+            
+            <!-- 대출 관심 여부 -->
+            <div class="mb-3">
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" value="true" id="loanInterest" name="loanInterest">
+                    <label class="form-check-label" for="loanInterest">
+                        대출에 관심이 있습니다.
+                    </label>
+                </div>
+            </div>
+            
+            <!-- 대출 관련 추가 필드 (조건부 표시) -->
+            <div id="loanFields" style="display: none;">
+                <div class="mb-3">
+                    <label class="form-label">직업*</label>
+                    <select class="form-control" name="job" id="job">
+                        <option value="">선택하세요</option>
+                        <option value="직장인">직장인</option>
+                        <option value="전문직">전문직 (의사, 변호사, 회계사 등)</option>
+                        <option value="개인사업자">개인사업자</option>
+                        <option value="공무원">공무원</option>
+                        <option value="군인">군인</option>
+                        <option value="학생">학생</option>
+                        <option value="기타">기타</option>
+                    </select>
+                </div>
+                
+                <div class="mb-3">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" value="true" id="isBusinessOwner" name="isBusinessOwner">
+                        <label class="form-check-label" for="isBusinessOwner">
+                            개인사업자입니다
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="mb-3">
+                    <label class="form-label">희망 대출금액 (만원 단위)*</label>
+                    <input type="number" class="form-control" name="desiredLoanAmount" id="desiredLoanAmount" 
+                           placeholder="예: 2000 (2천만원)" min="0" step="100">
+                    <small class="form-text text-muted">원하시는 대출 금액을 만원 단위로 입력해주세요</small>
+                </div>
+                
+                <div class="mb-3">
+                    <label class="form-label">희망 대출기간 (개월 단위)*</label>
+                    <input type="number" class="form-control" name="desiredLoanPeriod" id="desiredLoanPeriod" 
+                           placeholder="예: 36 (36개월)" min="1" step="1">
+                    <small class="form-text text-muted">원하시는 대출 기간을 개월 단위로 입력해주세요</small>
+                </div>
+                
+                <div class="mb-3">
+                    <label class="form-label">대출목적*</label>
+                    <select class="form-control" name="loanPurpose" id="loanPurpose">
+                        <option value="">선택하세요</option>
+                        <option value="의료비">의료비</option>
+                        <option value="전세자금">전세자금</option>
+                        <option value="주택구입">주택구입</option>
+                        <option value="사업자금">사업자금</option>
+                        <option value="생활비">생활비</option>
+                        <option value="학자금">학자금</option>
+                        <option value="기타">기타</option>
+                    </select>
+                </div>
+            </div>
+            
+            <hr class="my-4">
+            
+            <!-- 약관 동의 섹션 -->
+            <div class="mb-4">
+                <div class="form-check mb-3" style="border-bottom: 1px solid #e5e7eb; padding-bottom: 0.75rem;">
+                    <input class="form-check-input" type="checkbox" value="" id="agreeAll" style="width: 20px; height: 20px; cursor: pointer;">
+                    <label class="form-check-label" for="agreeAll" style="font-weight: 600; font-size: 1.1rem; cursor: pointer;">
+                        전체 동의합니다.
+                    </label>
+                </div>
+                
+                <div class="form-check mb-2">
+                    <input class="form-check-input agreement-checkbox" type="checkbox" value="true" id="agreeTerms" name="agreeTerms" required style="width: 18px; height: 18px; cursor: pointer;">
+                    <label class="form-check-label" for="agreeTerms" style="cursor: pointer;">
+                        이용약관 동의 (필수) <a href="#" style="color: #8A2BE2; text-decoration: none;">약관보기></a>
+                    </label>
+                </div>
+                
+                <div class="form-check mb-2">
+                    <input class="form-check-input agreement-checkbox" type="checkbox" value="true" id="agreePrivacy" name="agreePrivacy" required style="width: 18px; height: 18px; cursor: pointer;">
+                    <label class="form-check-label" for="agreePrivacy" style="cursor: pointer;">
+                        개인정보 수집/이용 동의 (필수) <a href="#" style="color: #8A2BE2; text-decoration: none;">약관보기></a>
+                    </label>
+                </div>
+                
+                <div class="form-check mb-3">
+                    <input class="form-check-input agreement-checkbox" type="checkbox" value="true" id="agreeMyData" name="agreeMyData" required style="width: 18px; height: 18px; cursor: pointer;">
+                    <label class="form-check-label" for="agreeMyData" style="cursor: pointer;">
+                        마이데이터 수집/이용 동의 (필수) <a href="#" style="color: #8A2BE2; text-decoration: none;">약관보기></a>
+                    </label>
+                </div>
+            </div>
+            <button type="submit" class="btn main-btn">Wooram 가입</button>
+        </form>
+    </div>
+
+    <script src="/webjars/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // 대출 관심 여부에 따른 필드 표시/숨김
+        document.getElementById('loanInterest').addEventListener('change', function() {
+            const loanFields = document.getElementById('loanFields');
+            if (this.checked) {
+                loanFields.style.display = 'block';
+                // 필수 필드로 만들기
+                document.getElementById('job').required = true;
+                document.getElementById('desiredLoanAmount').required = true;
+                document.getElementById('desiredLoanPeriod').required = true;
+                document.getElementById('loanPurpose').required = true;
+            } else {
+                loanFields.style.display = 'none';
+                // 필수 필드 해제
+                document.getElementById('job').required = false;
+                document.getElementById('desiredLoanAmount').required = false;
+                document.getElementById('desiredLoanPeriod').required = false;
+                document.getElementById('loanPurpose').required = false;
+                // 값 초기화
+                document.getElementById('job').value = '';
+                document.getElementById('isBusinessOwner').checked = false;
+                document.getElementById('desiredLoanAmount').value = '';
+                document.getElementById('desiredLoanPeriod').value = '';
+                document.getElementById('loanPurpose').value = '';
+            }
+        });
+        
+        // 전체 동의 체크박스 기능
+        const agreeAllCheckbox = document.getElementById('agreeAll');
+        const agreementCheckboxes = document.querySelectorAll('.agreement-checkbox');
+        
+        // 전체 동의 체크박스 클릭 시
+        agreeAllCheckbox.addEventListener('change', function() {
+            agreementCheckboxes.forEach(checkbox => {
+                checkbox.checked = this.checked;
+            });
+        });
+        
+        // 개별 체크박스 변경 시 전체 동의 상태 업데이트
+        agreementCheckboxes.forEach(checkbox => {
+            checkbox.addEventListener('change', function() {
+                const allChecked = Array.from(agreementCheckboxes).every(cb => cb.checked);
+                agreeAllCheckbox.checked = allChecked;
+            });
+        });
+        
+        // 폼 제출 시 유효성 검사
+        document.querySelector('form').addEventListener('submit', function(e) {
+            // 비밀번호 일치 확인
+            const password = document.getElementById('password').value;
+            const passwordConfirm = document.getElementById('passwordConfirm').value;
+            
+            if (password !== passwordConfirm) {
+                e.preventDefault();
+                alert('비밀번호가 일치하지 않습니다.');
+                return false;
+            }
+            
+            // 필수 약관 동의 확인
+            const agreeTerms = document.getElementById('agreeTerms').checked;
+            const agreePrivacy = document.getElementById('agreePrivacy').checked;
+            const agreeMyData = document.getElementById('agreeMyData').checked;
+            
+            if (!agreeTerms || !agreePrivacy || !agreeMyData) {
+                e.preventDefault();
+                alert('필수 약관에 모두 동의해주세요.');
+                return false;
+            }
+            
+            const loanInterest = document.getElementById('loanInterest').checked;
+            
+            if (loanInterest) {
+                const job = document.getElementById('job').value;
+                const desiredLoanAmount = document.getElementById('desiredLoanAmount').value;
+                const desiredLoanPeriod = document.getElementById('desiredLoanPeriod').value;
+                const loanPurpose = document.getElementById('loanPurpose').value;
+                
+                if (!job || !desiredLoanAmount || !desiredLoanPeriod || !loanPurpose) {
+                    e.preventDefault();
+                    alert('관심 있는 대출 관련 정보를 입력해주세요.');
+                    return false;
+                }
+                
+                // 숫자 유효성 검사
+                if (parseInt(desiredLoanAmount) <= 0) {
+                    e.preventDefault();
+                    alert('희망 대출금액은 0보다 큰 값을 입력해주세요.');
+                    return false;
+                }
+                
+                if (parseInt(desiredLoanPeriod) <= 0) {
+                    e.preventDefault();
+                    alert('희망 대출기간은 0보다 큰 값을 입력해주세요.');
+                    return false;
+                }
+            }
+        });
+    </script>
+</body>
+</html>
