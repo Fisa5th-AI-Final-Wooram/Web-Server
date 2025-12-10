@@ -64,35 +64,15 @@
 
 | no | 기능 ID | 테스트 시나리오 | 기능 설명 | 테스트 조건 | 예상 결과 | 종합 테스트 결과 | Fail 동작 | 이슈 중요도 |
 |----|---------|----------------|----------|------------|----------|----------------|----------|------------|
-| 1 | IT-02 | IT-02: 리포트 생성 → 리포트 조회 → PDF 다운로드 (wooram.kim | 리포트 생성 후 PDF로 다운로드하는 전체 플로우 검증 | 1) POST /api/report/generate 성공
-2) 리포트 조회
-3) GET /api/report/pdf/{userId} 호출 | 1) 리포트 생성 성공
-2) 리포트 조회 성공
-3) PDF 파일 다운로드 성공 (Content-Type: application/pdf) | ✅ 성공 | 리포트 생성 실패 시 500, 리포트 없음 시 404, PDF 생성 실패 시 500 | 높음 |
-| 2 | IT-02 | IT-04: 로그인 실패 → 리포트 생성 시도 → 에러 처리 | - | - | - | ✅ 성공 | - | 중간 |
-| 3 | IT-03 | IT-03: 리포트 생성 → 챗봇 대화 (Summary 모드) → 챗봇 대화 (Analysis 모드) (yolo_jo) | - | - | - | ✅ 성공 | - | 중간 |
-| 4 | IT-01 | IT-01: 로그인 → 리포트 생성 → 챗봇 대화 (yolo_jo | 사용자 로그인 후 리포트 생성하고 챗봇과 대화하는 전체 플로우 검증 | 1) POST /login 성공 (세션 설정)
-2) POST /api/report/generate 호출
-3) POST /api/chat/send 호출 | 1) 로그인 성공 (redirect:/), 세션에 userId 설정
-2) 리포트 생성 성공 (200 OK, reportText 반환)
-3) 챗봇 응답 성공 (200 OK, answer와 sources 반환) | ✅ 성공 | 인증 실패 시 401, 리포트 생성 실패 시 500, 챗봇 응답 실패 시 500 | 높음 |
-| 5 | IT-02 | IT-02: 리포트 생성 → 리포트 조회 → PDF 다운로드 (yolo_jo | 리포트 생성 후 PDF로 다운로드하는 전체 플로우 검증 | 1) POST /api/report/generate 성공
-2) 리포트 조회
-3) GET /api/report/pdf/{userId} 호출 | 1) 리포트 생성 성공
-2) 리포트 조회 성공
-3) PDF 파일 다운로드 성공 (Content-Type: application/pdf) | ✅ 성공 | 리포트 생성 실패 시 500, 리포트 없음 시 404, PDF 생성 실패 시 500 | 높음 |
-| 6 | IT-01 | IT-01: 로그인 → 리포트 생성 → 챗봇 대화 (wooram.kim | 사용자 로그인 후 리포트 생성하고 챗봇과 대화하는 전체 플로우 검증 | 1) POST /login 성공 (세션 설정)
-2) POST /api/report/generate 호출
-3) POST /api/chat/send 호출 | 1) 로그인 성공 (redirect:/), 세션에 userId 설정
-2) 리포트 생성 성공 (200 OK, reportText 반환)
-3) 챗봇 응답 성공 (200 OK, answer와 sources 반환) | ✅ 성공 | 인증 실패 시 401, 리포트 생성 실패 시 500, 챗봇 응답 실패 시 500 | 높음 |
-| 7 | IT-03 | 리포트 생성 → 챗봇 대화 (Summary 모드) → 챗봇 대화 (Analysis 모드) | 리포트 생성 후 다양한 챗봇 모드로 대화하는 플로우 검증 | 1) 리포트 생성
-2) Summary 모드 요청 (요약)
-3) Analysis 모드 요청 (분석) | 1) 리포트 생성 성공
-2) Summary 모드 응답 반환
-3) Analysis 모드 응답 반환 (Summary와 다른 응답) | ❌ 실패 | org.opentest4j.AssertionFailedError: Summary 모드 응답 실패: LLM 서버가 정상적으로 응답하지 않았습니다. 상태 코드: 500 | 높음 |
-| 8 | IT-05 | IT-05: 리포트 없이 챗봇 대화 → Assistant 모드로 Fallback (wooram.kim | 리포트 없이 챗봇 대화 시 Assistant 모드로 자동 전환되는지 검증 | 리포트 없이 POST /api/chat 호출 | Assistant 모드로 응답 반환 (리포트 기반 모드가 아닌 일반 도움말) | ⏭️ 건너뜀 | 리포트 없음으로 인한 500 오류 또는 빈 응답 | 중간 |
-| 9 | IT-05 | IT-05: 리포트 없이 챗봇 대화 → Assistant 모드로 Fallback (yolo_jo | 리포트 없이 챗봇 대화 시 Assistant 모드로 자동 전환되는지 검증 | 리포트 없이 POST /api/chat 호출 | Assistant 모드로 응답 반환 (리포트 기반 모드가 아닌 일반 도움말) | ⏭️ 건너뜀 | 리포트 없음으로 인한 500 오류 또는 빈 응답 | 중간 |
+| 1 | IT-02 | IT-02: 리포트 생성 → 리포트 조회 → PDF 다운로드 (wooram.kim) | 리포트 생성 후 PDF로 다운로드하는 전체 플로우 검증 | 1) POST /api/report/generate 성공<br>2) 리포트 조회<br>3) GET /api/report/pdf/{userId} 호출 | 1) 리포트 생성 성공<br>2) 리포트 조회 성공<br>3) PDF 파일 다운로드 성공 (Content-Type: application/pdf) | ✅ 성공 | 리포트 생성 실패 시 500, 리포트 없음 시 404, PDF 생성 실패 시 500 | 높음 |
+| 2 | IT-04 | IT-04: 로그인 실패 → 리포트 생성 시도 → 에러 처리 | 로그인 실패 후 리포트 생성 시도 시 적절한 에러 처리 검증 | 로그인 실패 후 리포트 생성 시도 | 에러 응답 반환 | ✅ 성공 | - | 중간 |
+| 3 | IT-03 | IT-03: 리포트 생성 → 챗봇 대화 (Summary 모드) → 챗봇 대화 (Analysis 모드) (yolo_jo) | 리포트 생성 후 다양한 챗봇 모드로 대화하는 플로우 검증 | 1) 리포트 생성<br>2) Summary 모드 요청<br>3) Analysis 모드 요청 | 1) 리포트 생성 성공<br>2) Summary 모드 응답 반환<br>3) Analysis 모드 응답 반환 | ✅ 성공 | - | 중간 |
+| 4 | IT-01 | IT-01: 로그인 → 리포트 생성 → 챗봇 대화 (yolo_jo) | 사용자 로그인 후 리포트 생성하고 챗봇과 대화하는 전체 플로우 검증 | 1) POST /login 성공 (세션 설정)<br>2) POST /api/report/generate 호출<br>3) POST /api/chat/send 호출 | 1) 로그인 성공 (redirect:/), 세션에 userId 설정<br>2) 리포트 생성 성공 (200 OK, reportText 반환)<br>3) 챗봇 응답 성공 (200 OK, answer와 sources 반환) | ✅ 성공 | 인증 실패 시 401, 리포트 생성 실패 시 500, 챗봇 응답 실패 시 500 | 높음 |
+| 5 | IT-02 | IT-02: 리포트 생성 → 리포트 조회 → PDF 다운로드 (yolo_jo) | 리포트 생성 후 PDF로 다운로드하는 전체 플로우 검증 | 1) POST /api/report/generate 성공<br>2) 리포트 조회<br>3) GET /api/report/pdf/{userId} 호출 | 1) 리포트 생성 성공<br>2) 리포트 조회 성공<br>3) PDF 파일 다운로드 성공 (Content-Type: application/pdf) | ✅ 성공 | 리포트 생성 실패 시 500, 리포트 없음 시 404, PDF 생성 실패 시 500 | 높음 |
+| 6 | IT-01 | IT-01: 로그인 → 리포트 생성 → 챗봇 대화 (wooram.kim) | 사용자 로그인 후 리포트 생성하고 챗봇과 대화하는 전체 플로우 검증 | 1) POST /login 성공 (세션 설정)<br>2) POST /api/report/generate 호출<br>3) POST /api/chat/send 호출 | 1) 로그인 성공 (redirect:/), 세션에 userId 설정<br>2) 리포트 생성 성공 (200 OK, reportText 반환)<br>3) 챗봇 응답 성공 (200 OK, answer와 sources 반환) | ✅ 성공 | 인증 실패 시 401, 리포트 생성 실패 시 500, 챗봇 응답 실패 시 500 | 높음 |
+| 7 | IT-03 | 리포트 생성 → 챗봇 대화 (Summary 모드) → 챗봇 대화 (Analysis 모드) | 리포트 생성 후 다양한 챗봇 모드로 대화하는 플로우 검증 | 1) 리포트 생성<br>2) Summary 모드 요청 (요약)<br>3) Analysis 모드 요청 (분석) | 1) 리포트 생성 성공<br>2) Summary 모드 응답 반환<br>3) Analysis 모드 응답 반환 (Summary와 다른 응답) | ❌ 실패 | org.opentest4j.AssertionFailedError: Summary 모드 응답 실패: LLM 서버가 정상적으로 응답하지 않았습니다. 상태 코드: 500 | 높음 |
+| 8 | IT-05 | IT-05: 리포트 없이 챗봇 대화 → Assistant 모드로 Fallback (wooram.kim) | 리포트 없이 챗봇 대화 시 Assistant 모드로 자동 전환되는지 검증 | 리포트 없이 POST /api/chat 호출 | Assistant 모드로 응답 반환 (리포트 기반 모드가 아닌 일반 도움말) | ⏭️ 건너뜀 | 리포트 없음으로 인한 500 오류 또는 빈 응답 | 중간 |
+| 9 | IT-05 | IT-05: 리포트 없이 챗봇 대화 → Assistant 모드로 Fallback (yolo_jo) | 리포트 없이 챗봇 대화 시 Assistant 모드로 자동 전환되는지 검증 | 리포트 없이 POST /api/chat 호출 | Assistant 모드로 응답 반환 (리포트 기반 모드가 아닌 일반 도움말) | ⏭️ 건너뜀 | 리포트 없음으로 인한 500 오류 또는 빈 응답 | 중간 |
 
 ## 테스트 통계
 - 총 테스트 수: 59 (단위 테스트: 50, 통합 테스트: 9)
